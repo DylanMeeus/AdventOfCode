@@ -58,6 +58,9 @@ func solve2() int {
 				idx = i
 				nextInstr = string(instr)
 				maxJmp = distance
+				if distance == 6 {
+					break
+				}
 			}
 		}
 		// now we know the best jump instruction..
