@@ -7,32 +7,11 @@ import (
 )
 
 func main() {
-	//fmt.Println(solve1())
+	fmt.Println(solve1())
 	fmt.Println(solve2())
 }
 
-func findIndices(needle string, stack string) []int {
-	out := []int{}
-
-	for i, char := range stack {
-		if string(char) == needle {
-			out = append(out, i)
-		}
-	}
-
-	return out
-}
-
-func contains(i int, is []int) bool {
-	for _, x := range is {
-		if i == x {
-			return true
-		}
-	}
-	return false
-}
-
-func buildPattern(size int, badge string, charmap map[string][]int, placeholders []int) (string, bool) {
+func buildPattern(size int, badge string, charmap map[string][]int) (string, bool) {
 	pattern := ""
 
 	var validChar func(int, string) bool
@@ -66,13 +45,10 @@ func minForBadge(badge string) int {
 		return 0
 	}
 	chars := map[string][]int{}
-	placeholders := []int{}
 	for i, char := range badge {
 		schar := string(char)
 		if string(schar) != "?" {
 			chars[schar] = append(chars[schar], i)
-		} else {
-			placeholders = append(placeholders, i)
 		}
 	}
 
@@ -83,7 +59,7 @@ func minForBadge(badge string) int {
 
 	minSize := len(chars)
 	for N := minSize; N <= len(badge); N++ {
-		_, valid := buildPattern(N, badge, chars, placeholders)
+		_, valid := buildPattern(N, badge, chars)
 		if valid {
 			return N
 		}
@@ -104,9 +80,6 @@ func solve2() int {
 }
 
 func solve1() int {
-	//	badge := "o??v???y"
-	//badge := "??bg?v??"
-
 	badges := readInput()
 
 	sum := 0
