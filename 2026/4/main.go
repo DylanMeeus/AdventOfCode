@@ -7,7 +7,8 @@ import (
 )
 
 func main() {
-	fmt.Println(solve1())
+	//fmt.Println(solve1())
+	fmt.Println(solve2())
 }
 
 func findIndices(needle string, stack string) []int {
@@ -89,6 +90,17 @@ func minForBadge(badge string) int {
 	}
 	panic(fmt.Sprintf("this fubar'd for %v", badge))
 	return -1
+}
+
+func solve2() int {
+	badges := readInput()
+	badge := ""
+
+	for _, x := range badges {
+		badge += x
+	}
+
+	return minForBadge(badge)
 }
 
 func solve1() int {
