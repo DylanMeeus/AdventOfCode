@@ -6,28 +6,8 @@ import (
 	"strings"
 )
 
-func sp(s []string) [][]string {
-	out := [][]string{}
-	for a := 0; a < len(s); a++ {
-		for b := 0; b < len(s); b++ {
-			if a == b {
-				continue
-			}
-			for c := 0; c < len(s); c++ {
-				if a == c || b == c {
-					continue
-				}
-				out = append(out, []string{
-					s[a], s[b], s[c],
-				})
-			}
-		}
-	}
-	return out
-}
-
 func main() {
-	fmt.Println(solve1())
+	fmt.Println(solve2())
 }
 
 type Calculator struct {
@@ -41,10 +21,16 @@ func (c *Calculator) enter(s string) {
 	if err != nil {
 		panic(err)
 	}
+	if len(str) > 4 {
+		return
+	}
 	c.value = v
 }
 
 func (c *Calculator) mult(i int) {
+	if c.value*i > 9999 {
+		return
+	}
 	c.value *= i
 }
 
@@ -57,6 +43,9 @@ func (c *Calculator) div(i int) {
 
 func (c *Calculator) oct() {
 	octStr := strconv.FormatInt(int64(c.value), 8)
+	if len(octStr) > 4 {
+		return
+	}
 	v, err := strconv.Atoi(octStr)
 	if err != nil {
 		panic(err)
@@ -91,11 +80,45 @@ func (c Calculator) display() {
 	fmt.Println(c.value)
 }
 
+func solve2() int {
+	funcs := parseToFunctions()
+
+	sum := 0
+	// unique values encountered, can be used to detect cycles..
+	uniq := map[int]bool{}
+
+	exhausted := map[int]bool{}
+
+	var recurse func(*Calculator, int)
+	recurse = func(c *Calculator, pathL int) {
+		if exhausted[c.value] {
+			return
+		}
+		for _, f := range funcs {
+			newCalc := &Calculator{c.value}
+			f(newCalc)
+			res := newCalc.value
+			if _, ok := uniq[res]; !ok {
+				uniq[res] = true
+				recurse(newCalc, pathL+1)
+			}
+		}
+		exhausted[c.value] = true
+	}
+
+	c := &Calculator{}
+	recurse(c, 0)
+
+	for i, _ := range uniq {
+		sum += i
+	}
+
+	return sum
+}
+
 // find the maximum combination you can create with the input numbers
 func solve1() int {
-	input := "[9] [*9] [/2] [1->9] [oct] [bksp]"
-	_ = input
-	funcs := parseToFunctions(input)
+	funcs := parseToFunctions()
 	perms := createPermutations(funcs)
 
 	sum := 0
@@ -129,10 +152,7 @@ func createPermutations(fs []func(*Calculator)) [][]func(*Calculator) {
 	return out
 }
 
-func parseToTestFunctions(s string) []func(*Calculator) {
-	parts := strings.Split(s, " ")
-	_ = parts
-
+func parseToTestFunctions() []func(*Calculator) {
 	funcs := []func(c *Calculator){
 		func(c *Calculator) {
 			c.enter("9")
@@ -158,10 +178,7 @@ func parseToTestFunctions(s string) []func(*Calculator) {
 	return funcs
 }
 
-func parseToFunctions(s string) []func(*Calculator) {
-	parts := strings.Split(s, " ")
-	_ = parts
-
+func parseToFunctions() []func(*Calculator) {
 	funcs := []func(c *Calculator){
 		func(c *Calculator) {
 			c.enter("1")
